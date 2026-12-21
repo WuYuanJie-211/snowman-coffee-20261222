@@ -244,11 +244,17 @@ lamp(520); lamp(880);
 // ---------- counter + barista (right third) ----------
 const CTR_X = 716, CTR_TOP = 572;
 (function counter() {
-  // back shelf
-  fillRect(CTR_X + 30, 326, 250, 12, C("#7c4c28"));
-  for (let i = 0; i < 4; i++) {
-    outlinedRoundedRect(CTR_X + 48 + i * 58, 288, 34, 38, 5, CREAM, INK, 4);
-  }
+  // hanging sign with a simple cup pictogram (no text anywhere)
+  line2(CTR_X + 84, 188, CTR_X + 84, 232, INK, 5);
+  line2(CTR_X + 208, 188, CTR_X + 208, 232, INK, 5);
+  outlinedRoundedRect(CTR_X + 44, 232, 204, 98, 14, CREAM, INK, 6);
+  // cup pictogram: teal cup, saucer, two steam curls
+  outlinedPoly([[CTR_X + 122, 266], [CTR_X + 170, 266], [CTR_X + 164, 300], [CTR_X + 128, 300]], TEAL, INK, 4);
+  line2(CTR_X + 168, 274, CTR_X + 180, 282, INK, 5);
+  line2(CTR_X + 180, 282, CTR_X + 166, 292, INK, 5);
+  line2(CTR_X + 116, 308, CTR_X + 176, 308, INK, 6);
+  line2(CTR_X + 136, 256, CTR_X + 132, 246, C("#e08a3c"), 6);
+  line2(CTR_X + 156, 256, CTR_X + 160, 246, C("#e08a3c"), 6);
   // barista behind counter
   const bx = 880, by = 452;
   outlinedCircle(bx, by, 44, SKIN2, INK, 6); // head
@@ -283,29 +289,34 @@ const CTR_X = 716, CTR_TOP = 572;
   line2(CTR_X + 206, CTR_TOP - 20, CTR_X + 286, CTR_TOP - 20, INK, 5);
 })();
 
-// the steaming cup, held out toward the queue
+// the steaming cup, held out toward the queue — big, so it pops at thumbnail size
 (function cup() {
-  const cx = 712, cy = 560;
-  // steam: two curls + heart
-  line2(cx - 14, cy - 26, cx - 22, cy - 52, C("#ffffff", 235), 7);
-  line2(cx - 22, cy - 52, cx - 8, cy - 74, C("#ffffff", 235), 7);
-  line2(cx + 16, cy - 26, cx + 24, cy - 50, C("#ffffff", 235), 7);
-  line2(cx + 24, cy - 50, cx + 10, cy - 70, C("#ffffff", 235), 7);
-  // heart
-  const hx = cx, hy = cy - 108;
-  circle(hx - 13, hy, 14, C("#ffffff"));
-  circle(hx + 13, hy, 14, C("#ffffff"));
-  fillPoly([[hx - 26, hy + 4], [hx + 26, hy + 4], [hx, hy + 34]], C("#ffffff"));
-  // cup body
-  outlinedPoly([[cx - 30, cy - 24], [cx + 30, cy - 24], [cx + 22, cy + 30], [cx - 22, cy + 30]], CREAM, INK, 4);
-  fillRect(cx - 27, cy - 8, 54, 18, C("#e08a3c"));
-  fillRect(cx - 33, cy - 30, 66, 8, INK);
+  const cx = 705, cy = 552;
+  // steam curls: warm underlay first, then bold white on top
+  const curl = (pts) => {
+    for (let i = 0; i + 1 < pts.length; i++) line2(pts[i][0] + 3, pts[i][1] + 3, pts[i + 1][0] + 3, pts[i + 1][1] + 3, C("#d98a4a", 200), 12);
+    for (let i = 0; i + 1 < pts.length; i++) line2(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], C("#ffffff", 245), 9);
+  };
+  curl([[cx - 17, cy - 46], [cx - 27, cy - 70], [cx - 13, cy - 92]]);
+  curl([[cx + 19, cy - 46], [cx + 29, cy - 68], [cx + 15, cy - 88]]);
+  // heart-shaped steam with a soft warm outline so it contrasts the pale wall
+  const hx = cx, hy = cy - 120;
+  circle(hx - 18, hy, 21, C("#e08a3c"));
+  circle(hx + 18, hy, 21, C("#e08a3c"));
+  fillPoly([[hx - 38, hy + 5], [hx + 38, hy + 5], [hx, hy + 46]], C("#e08a3c"));
+  circle(hx - 16, hy, 17, C("#ffffff"));
+  circle(hx + 16, hy, 17, C("#ffffff"));
+  fillPoly([[hx - 32, hy + 4], [hx + 32, hy + 4], [hx, hy + 40]], C("#ffffff"));
+  // cup body: noticeably bigger than before
+  outlinedPoly([[cx - 42, cy - 34], [cx + 42, cy - 34], [cx + 30, cy + 40], [cx - 30, cy + 40]], CREAM, INK, 5);
+  fillPoly([[cx - 38, cy - 12], [cx + 38, cy - 12], [cx + 34, cy + 14], [cx - 34, cy + 14]], C("#e08a3c"));
+  fillRect(cx - 46, cy - 42, 92, 10, INK);
 })();
 
 // (no signage text: the melt puddle carries the joke silently)
 
 // ---------- queue customers (backs / side views, facing right) ----------
-function customer(cx, baseY, s, coat, hat, skin) {
+function customer(cx, baseY, s, coat, hat, skin, reach) {
   // legs
   fillRect(cx - 20 * s, baseY - 58 * s, 15 * s, 58 * s, C("#3a4656"));
   fillRect(cx + 6 * s, baseY - 58 * s, 15 * s, 58 * s, C("#3a4656"));
@@ -313,9 +324,15 @@ function customer(cx, baseY, s, coat, hat, skin) {
   fillRect(cx + 4 * s, baseY - 8 * s, 24 * s, 9 * s, INK);
   // coat body
   outlinedRoundedRect(cx - 34 * s, baseY - 168 * s, 68 * s, 118 * s, 18 * s, coat, INK, 5 * s);
-  // arm reaching up toward the cup being handed over
-  line2(cx + 26 * s, baseY - 140 * s, cx + 78 * s, baseY - 209 * s, coat, 15 * s);
-  circle(cx + 82 * s, baseY - 212 * s, 9 * s, skin);
+  if (reach) {
+    // arm up, hand under the cup being handed over
+    line2(cx + 26 * s, baseY - 140 * s, cx + 66 * s, baseY - 218 * s, coat, 15 * s);
+    circle(cx + 70 * s, baseY - 221 * s, 9 * s, skin);
+  } else {
+    // waiting: arm down at the side
+    line2(cx + 28 * s, baseY - 138 * s, cx + 40 * s, baseY - 82 * s, coat, 15 * s);
+    circle(cx + 41 * s, baseY - 78 * s, 8 * s, skin);
+  }
   // head + hat
   outlinedCircle(cx + 4 * s, baseY - 196 * s, 27 * s, skin, INK, 5 * s);
   fillEllipse(cx + 4 * s, baseY - 216 * s, 30 * s, 13 * s, hat);
@@ -324,86 +341,90 @@ function customer(cx, baseY, s, coat, hat, skin) {
   // scarf hint
   fillRect(cx - 24 * s, baseY - 172 * s, 52 * s, 10 * s, hat);
 }
-// one customer at the counter receiving the cup; the snowman waits right behind
-customer(606, 830, 1.1, C("#d9a441"), C("#7a4a8c"), SKIN);
+// floor queue markers: a soft dotted line on the floor under the queue
+roundedRect(246, 844, 448, 8, 4, C("#ffd98a", 140));
+for (let i = 0; i < 12; i++) circle(266 + i * 38, 848, 7, C("#ffe9c4", 190));
+fillEllipse(642, 842, 54, 10, C("#ffe9c4", 120));
+fillEllipse(540, 842, 48, 9, C("#ffe9c4", 120));
+// tight queue of three, all facing the counter: the front customer receives
+// the cup, one customer waits directly behind, the snowman stands behind them
+customer(540, 836, 1.0, C("#7a9b6d"), C("#3a4656"), SKIN2, false);
+customer(642, 836, 1.08, C("#d9a441"), C("#7a4a8c"), SKIN, true);
 
 // ---------- hero snowman (center-left foreground, last in line) ----------
 (function snowman() {
   const lean = 16; // hopeful lean toward the counter
-  // shadow + melt puddle
-  fillEllipse(296, 978, 210, 30, C("#000000", 60));
-  fillEllipse(296, 972, 196, 26, PUDDLE);
-  fillEllipse(296, 966, 150, 18, C("#a8d8f5"));
-  fillEllipse(140, 986, 40, 9, PUDDLE);
-  fillEllipse(470, 988, 34, 8, PUDDLE);
+  // shadow + melt puddle (snowman shifted right, into the queue)
+  fillEllipse(342, 978, 205, 30, C("#000000", 60));
+  fillEllipse(342, 972, 190, 26, PUDDLE);
+  fillEllipse(342, 966, 145, 18, C("#a8d8f5"));
+  fillEllipse(180, 986, 38, 9, PUDDLE);
+  fillEllipse(512, 988, 32, 8, PUDDLE);
   // bottom sphere with a soft blue crescent of shade
-  outlinedCircle(288, 838, 148, SNOW, INK, 8);
-  fillEllipse(344, 908, 62, 44, SNOW_SHADE);
-  fillEllipse(298, 862, 96, 72, SNOW);
+  outlinedCircle(334, 838, 148, SNOW, INK, 8);
+  fillEllipse(390, 908, 62, 44, SNOW_SHADE);
+  fillEllipse(344, 862, 96, 72, SNOW);
   // middle sphere
-  outlinedCircle(296 + lean * 0.5, 664, 112, SNOW, INK, 8);
-  fillEllipse(348 + lean * 0.5, 718, 46, 34, SNOW_SHADE);
-  fillEllipse(300 + lean * 0.5, 682, 70, 50, SNOW);
+  outlinedCircle(350, 664, 112, SNOW, INK, 8);
+  fillEllipse(402, 718, 46, 34, SNOW_SHADE);
+  fillEllipse(354, 682, 70, 50, SNOW);
   // head
-  outlinedCircle(300 + lean, 500, 84, SNOW, INK, 8);
-  fillEllipse(356 + lean, 544, 28, 19, SNOW_SHADE);
-  fillEllipse(314 + lean, 514, 52, 40, SNOW);
+  outlinedCircle(362, 500, 84, SNOW, INK, 8);
+  fillEllipse(418, 544, 28, 19, SNOW_SHADE);
+  fillEllipse(376, 514, 52, 40, SNOW);
   // coal buttons
-  circle(300 + lean * 0.5, 632, 9, INK);
-  circle(298 + lean * 0.5, 678, 9, INK);
-  circle(300, 800, 10, INK);
-  circle(298, 852, 10, INK);
-  // face: hopeful eyes looking up-right toward the counter
-  circle(322 + lean, 484, 8, INK);
-  circle(368 + lean, 482, 8, INK);
-  circle(325 + lean, 481, 2.6, C("#ffffff"));
-  circle(371 + lean, 479, 2.6, C("#ffffff"));
-  // brows raised hopefully: inner ends up
-  line2(306 + lean, 464, 336 + lean, 454, INK, 5);
-  line2(352 + lean, 454, 382 + lean, 464, INK, 5);
-  // carrot nose pointing right
-  outlinedPoly([[356 + lean, 498], [442 + lean, 510], [354 + lean, 520]], CARROT, INK, 4);
-  line2(386 + lean, 503, 384 + lean, 514, C("#c25e0a"), 4);
-  line2(408 + lean, 507, 406 + lean, 516, C("#c25e0a"), 4);
-  // big coal-dot hopeful smile
-  arcDots(330 + lean, 512, 38, 0.45, Math.PI - 0.35, 7, 5.5, INK);
+  circle(354, 632, 9, INK);
+  circle(352, 678, 9, INK);
+  circle(346, 800, 10, INK);
+  circle(344, 852, 10, INK);
+  // face: patient and hopeful — eyes toward the steaming cup
+  circle(386, 484, 8, INK);
+  circle(432, 482, 8, INK);
+  circle(390, 480, 2.6, C("#ffffff"));
+  circle(436, 478, 2.6, C("#ffffff"));
+  // gentle brows: shallow calm arcs, no worry
+  line2(368, 461, 386, 457, INK, 5);
+  line2(386, 457, 404, 461, INK, 5);
+  line2(414, 459, 432, 455, INK, 5);
+  line2(432, 455, 450, 459, INK, 5);
+  // carrot nose pointing right, toward the counter
+  outlinedPoly([[420, 498], [506, 510], [418, 520]], CARROT, INK, 4);
+  line2(450, 503, 448, 514, C("#c25e0a"), 4);
+  line2(472, 507, 470, 516, C("#c25e0a"), 4);
+  // bigger warm coal-dot smile
+  arcDots(394, 508, 46, 0.5, Math.PI - 0.4, 9, 6, INK);
   // rosy cheeks, large and warm
-  fillEllipse(300 + lean, 524, 22, 14, C("#f6a7a7", 205));
-  fillEllipse(386 + lean, 522, 20, 13, C("#f6a7a7", 205));
-  // scarf
-  const sx = 300 + lean, sy = 578;
+  fillEllipse(364, 524, 22, 14, C("#f6a7a7", 205));
+  fillEllipse(450, 522, 20, 13, C("#f6a7a7", 205));
+  // scarf: the single saturated accent; tail hangs on the LEFT,
+  // clear of the raised paying arm on the right
+  const sx = 362, sy = 578;
   outlinedRoundedRect(sx - 88, sy - 16, 176, 36, 16, SCARF, INK, 6);
   fillRect(sx - 60, sy - 16, 14, 36, SCARF_D);
   fillRect(sx + 8, sy - 16, 14, 36, SCARF_D);
-  // scarf tail hanging on the right
-  outlinedPoly([[sx + 52, sy + 14], [sx + 96, sy + 14], [sx + 90, sy + 104], [sx + 58, sy + 104]], SCARF, INK, 5);
-  fillRect(sx + 60, sy + 66, 32, 10, SCARF_D);
-  line2(sx + 64, sy + 104, sx + 64, sy + 120, SCARF_D, 5);
-  line2(sx + 76, sy + 104, sx + 76, sy + 122, SCARF_D, 5);
-  line2(sx + 88, sy + 104, sx + 88, sy + 120, SCARF_D, 5);
-  // twig arms: right arm up holding gold coins ready to pay,
+  outlinedPoly([[sx - 96, sy + 14], [sx - 52, sy + 14], [sx - 58, sy + 104], [sx - 90, sy + 104]], SCARF, INK, 5);
+  fillRect(sx - 88, sy + 66, 32, 10, SCARF_D);
+  line2(sx - 84, sy + 104, sx - 84, sy + 120, SCARF_D, 5);
+  line2(sx - 72, sy + 104, sx - 72, sy + 122, SCARF_D, 5);
+  line2(sx - 60, sy + 104, sx - 60, sy + 120, SCARF_D, 5);
+  // twig arms: right arm raised holding one coin ready to pay,
   // left arm out and resting its hand on his belly
-  line2(392 + lean * 0.5, 640, 486, 540, TWIG, 11);
-  line2(486, 540, 504, 514, TWIG, 7);
-  line2(486, 540, 512, 536, TWIG, 7);
-  line2(208, 636, 158, 702, TWIG, 11);
-  line2(158, 702, 238, 736, TWIG, 10);
-  line2(238, 736, 262, 726, TWIG, 7);
-  line2(238, 736, 256, 752, TWIG, 7);
-  // gold coins in the raised twig hand (no text anywhere)
-  const coin = (cx, cy, r) => {
-    outlinedCircle(cx, cy, r, C("#f2c14e"), INK, 4);
-    circle(cx, cy, r * 0.55, C("#ffd97a"));
-  };
-  coin(512, 496, 15);
-  coin(538, 508, 13);
-  coin(520, 522, 12);
+  line2(438, 632, 508, 502, TWIG, 11);
+  line2(508, 502, 520, 486, TWIG, 7);
+  line2(508, 502, 534, 494, TWIG, 7);
+  line2(252, 638, 204, 702, TWIG, 11);
+  line2(204, 702, 284, 736, TWIG, 10);
+  line2(284, 736, 308, 726, TWIG, 7);
+  line2(284, 736, 302, 752, TWIG, 7);
+  // ONE clear gold coin: a single disc with an inner ring
+  outlinedCircle(530, 476, 23, C("#f2c14e"), INK, 4);
+  outlinedCircle(530, 476, 12, C("#ffd97a"), C("#c9932b"), 3);
   // melt drips: one leaving the scarf, one mid-fall toward the puddle
-  fillEllipse(404 + lean, 606, 7, 11, PUDDLE);
-  fillEllipse(196, 592, 6, 9, PUDDLE);
-  circle(404 + lean, 640, 4, PUDDLE);
-  fillEllipse(150, 700, 5, 9, PUDDLE);
-  circle(150, 740, 3.5, PUDDLE);
+  fillEllipse(466, 606, 7, 11, PUDDLE);
+  fillEllipse(242, 592, 6, 9, PUDDLE);
+  circle(466, 640, 4, PUDDLE);
+  fillEllipse(196, 700, 5, 9, PUDDLE);
+  circle(196, 740, 3.5, PUDDLE);
 })();
 
 // warm vignette glow from lamps (soft, deterministic)
